@@ -291,6 +291,7 @@ def get_zip_content_type(buf):
     return None
 
 def main():
+    context = None
     if 'websys' in sys.modules:
         context = websys.on_access()
 
@@ -299,7 +300,7 @@ def main():
     n = util.get_request_param('filename', '')
 
     if appconfig.auth_required:
-        if context.is_authenticated() and (app_permission_name == '' or context.has_permission(app_permission_name)):
+        if context is not None and context.is_authenticated() and (app_permission_name == '' or context.has_permission(app_permission_name)):
             deccode_and_send_file(m, s, n)
         else:
             send_error_response('FORBIDDEN')
