@@ -102,27 +102,51 @@ def send_error_response(info=None):
     util.send_response(text)
 
 def extract_bintext_part(mode, s):
-  if mode == 'bin':
-      unit = 8
-  elif mode == 'dec':
-      unit = 3
-  else:
-      unit = 2
+    lines = util.text2list(s)
+    raw = s.strip().replace('+', ' ')
 
-  v_start = 11
-  v_end = v_start + (unit * 16) + 16
-  s = s.strip()
-  s = util.replace(s, '\\+', ' ')
-  if not s.upper().startswith('ADDRESS'):
-      return s
-  a = util.text2list(s)
-  b = ''
-  for i in range(2, len(a)):
-      l = a[i]
-      w = l[v_start:v_end]
-      b += w + '\n'
-  b = b.strip()
-  return b
+    if len(lines) < 2:
+        return raw
+
+    header = lines[0]
+    is_dump_header = util.match(header.lower(), r'^\s*(?:address\s+)?\+0\s*\+1')
+    if not is_dump_header:
+        return raw
+
+    separator = lines[1].strip()
+    is_separator = util.match(separator, r'^-+$')
+    if not is_separator:
+        return raw
+
+    if mode == 'bin':
+        unit = 8
+    elif mode == 'dec':
+        unit = 3
+    else:
+        unit = 2
+
+    offset = 1 if mode == 'dec' else 0
+    hex_digits = '0123456789ABCDEF'
+    positions = []
+
+    for i in range(16):
+        column = '+' + hex_digits[i]
+        p = header.find(column)
+        if p < 0:
+            return raw
+        positions.append(p - offset)
+
+    result = ''
+    for i in range(2, len(lines)):
+        line = lines[i]
+        for j in range(16):
+            p = positions[j]
+            value = line[p:p + unit].strip()
+            if value != '':
+                result += value + ' '
+        result += '\n'
+
+    return result.strip()
 
 def dec_txt(s):
     return s.encode()
