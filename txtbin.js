@@ -1682,13 +1682,17 @@ txtbin.checkNewline = function(buf, pos, code, chunk, flags) {
       flags['utf16be']['newline']['crlf']++;
     } else if (chunk['ptn4'] == 0x0D000A00) {
       flags['utf16le']['newline']['crlf']++;
-    } else if ((chunk['ptn2L'] == 0x000A) && (chunk['ptn2U'] != 0x000D)) {
-      flags['utf16be']['newline']['lf']++;
-    } else if ((chunk['ptn2L'] == 0x0A00) && (chunk['ptn2U'] != 0x0D00)) {
-      flags['utf16le']['newline']['lf']++;
+    } else if (chunk['ptn2U'] == 0x000A) {
+      if (pos == 0 || txtbin.fetchBufAsIntByBE(buf, pos - 2, 2) != 0x000D) {
+        flags['utf16be']['newline']['lf']++;
+      }
+    } else if (chunk['ptn2U'] == 0x0A00) {
+      if (pos == 0 || txtbin.fetchBufAsIntByBE(buf, pos - 2, 2) != 0x0D00) {
+        flags['utf16le']['newline']['lf']++;
+      }
     } else if ((chunk['ptn2U'] == 0x000D) && (chunk['ptn2L'] != 0x000A)) {
       flags['utf16be']['newline']['cr']++;
-    } else if ((chunk['ptn2U'] == 0x0D00) && (chunk['ptn2L'] != 0x0AA0)) {
+    } else if ((chunk['ptn2U'] == 0x0D00) && (chunk['ptn2L'] != 0x0A00)) {
       flags['utf16le']['newline']['cr']++;
     }
   }
@@ -1698,6 +1702,9 @@ txtbin.checkNewline = function(buf, pos, code, chunk, flags) {
   }
 
   if (code == 0x0D) {
+    if (flags['wk']['tmpNL'] == 'CR') {
+      flags['general']['newline']['cr']++;
+    }
     flags['wk']['tmpNL'] = 'CR';
     if (pos == buf.length - 1) {
       flags['general']['newline']['cr']++;
@@ -1734,7 +1741,8 @@ txtbin.checkCodeBlock1 = function(buf, pos, code, chunk, flags, blockName, range
   if (pos % 2 == 0) {
     if ((chunk['ptn2U'] >= utf16S) && (chunk['ptn2U'] <= utf16E)) {
       flags['utf16be']['codeblock_count'][blockName]++;
-    } else if ((chunk['ptn2Ur'] >= utf16S) && (chunk['ptn2Ur'] <= utf16E)) {
+    }
+    if ((chunk['ptn2Ur'] >= utf16S) && (chunk['ptn2Ur'] <= utf16E)) {
       flags['utf16le']['codeblock_count'][blockName]++;
     }
   }
@@ -1780,7 +1788,8 @@ txtbin.checkCodeBlock2 = function(buf, pos, code, chunk, flags, blockName, range
     var ptn4r = u4r + chunk['ptn2Lr'];
     if ((chunk['ptn4'] >= utf16S) && (chunk['ptn4'] <= utf16E)) {
       flags['utf16be']['codeblock_count'][blockName]++;
-    } else if ((ptn4r >= utf16S) && (ptn4r <= utf16E)) {
+    }
+    if ((ptn4r >= utf16S) && (ptn4r <= utf16E)) {
       flags['utf16le']['codeblock_count'][blockName]++;
     }
   }
@@ -1799,13 +1808,13 @@ txtbin.checkNonBmp = function(buf, pos, code, chunk, flags) {
   if (pos % 2 == 0) {
     if (txtbin.isUpperSurrogate(chunk['ptn2U']) && txtbin.isLowerSurrogate(chunk['ptn2L'])) {
       flags['utf16be']['codeblock_count']['non_bmp']++;
-    } else if (txtbin.isUpperSurrogate(chunk['ptn2Ur']) && txtbin.isLowerSurrogate(chunk['ptn2Lr'])) {
-      flags['utf16le']['codeblock_count']['non_bmp'] = true;
-    } else {
-      if (!(txtbin.isUtf16BomSeq(chunk['ptn2U']) || txtbin.isUtf16BomSeq(chunk['ptn2Ur']) || txtbin.isSurrogate(chunk['ptn2U']) || txtbin.isSurrogate(chunk['ptn2Ur']))) {
-        flags['utf16le']['codeblock_count']['bmp']++;
-        flags['utf16be']['codeblock_count']['bmp']++;
-      }
+    } else if (!(txtbin.isUtf16BomSeq(chunk['ptn2U']) || txtbin.isSurrogate(chunk['ptn2U']))) {
+      flags['utf16be']['codeblock_count']['bmp']++;
+    }
+    if (txtbin.isUpperSurrogate(chunk['ptn2Ur']) && txtbin.isLowerSurrogate(chunk['ptn2Lr'])) {
+      flags['utf16le']['codeblock_count']['non_bmp']++;
+    } else if (!(txtbin.isUtf16BomSeq(chunk['ptn2Ur']) || txtbin.isSurrogate(chunk['ptn2Ur']))) {
+      flags['utf16le']['codeblock_count']['bmp']++;
     }
   }
   return flags;
