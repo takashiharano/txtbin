@@ -2292,7 +2292,8 @@ txtbin.getZipInfo = function(b) {
 };
 
 txtbin.getJavaClassVersion = function(b) {
-  var v = b[7];
+  var v = txtbin.fetchBufAsIntByBE(b, 6, 2);
+  if (v < 0) return '';
   var j;
   if (v <= 48) {
     j = '1.' + (v - 44);
