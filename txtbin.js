@@ -922,7 +922,9 @@ txtbin.drawBinInfo = function(ftype, buf, b64) {
 };
 
 txtbin.buildImageInfo = function(binDetail) {
-  var s = 'ImgSize : W ' + binDetail['w'] + ' x ' + 'H '  + binDetail['h'];
+  var w = binDetail['w'] ? binDetail['w'] : '?';
+  var h = binDetail['h'] ? binDetail['h'] : '?';
+  var s = 'ImgSize : W ' + w + ' x ' + 'H '  + h;
   return s;
 };
 
@@ -2228,9 +2230,9 @@ txtbin.getBmpInfo = function(b) {
   var posW = 0x12;
   var posH = 0x16;
   var w = txtbin.fetchBufAsIntByLE(b, posW, 4);
-  var h = txtbin.fetchBufAsIntByLE(b, posH, 4);
+  var h = txtbin.fetchBufAsIntByLE(b, posH, 4) | 0;
   r['w'] = w;
-  r['h'] = h;
+  r['h'] = Math.abs(h);
   return r;
 };
 
