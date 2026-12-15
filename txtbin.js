@@ -1565,7 +1565,9 @@ txtbin.getEncoding = function(buf) {
       flags['utf8']['codeblock_count']['bmp']++;
     } else if (code >= 0x80) {
       typeScore['ascii'] = -1;
-      typeScore['utf8'] = -1;
+      if (!flags['utf8']['bom']) {
+        typeScore['utf8'] = -1;
+      }
       if (evn) {
         typeScore = txtbin.incrementScore(typeScore, 'utf16');
       } else {
@@ -1575,7 +1577,9 @@ txtbin.getEncoding = function(buf) {
       }
     } else if (code == 0x00) {
       typeScore['ascii'] = -1;
-      typeScore['utf8'] = -1;
+      if (!flags['utf8']['bom']) {
+        typeScore['utf8'] = -1;
+      }
       typeScore['sjis'] = -1;
       typeScore['iso2022jp'] = -1;
       typeScore['euc_jp'] = -1;
@@ -2840,9 +2844,7 @@ txtbin.showTextPreview = function(b64) {
   var s = util.escHtml(rawText);
   if ($el('#show-preview-cc').checked) {
     s = s.replace(/ /g, txtbin.SP);
-    s = s.replace(/\r\n/g, txtbin.CHR_CRLF_S + '\n');
-    s = s.replace(/([^>])\n/g, '$1' + txtbin.CHR_LF_S + '\n');
-    s = s.replace(/\r/g, txtbin.CHR_CR_S + '\n');
+    s = s.replace(/\r\n|\n|\r/g, txtbin.replaceNewlineCtrlCh);
     s = s.replace(/\t/g, txtbin.TAB);
     s = s.replace(/([\u0300-\u036F])(.)/g, txtbin.CDM + '$1 $2');
     s = s.replace(/\u3000/g, txtbin.FULL_SP);
@@ -2865,6 +2867,18 @@ txtbin.showTextPreview = function(b64) {
   }
   txtbin.drawPreview(s);
   txtbin.previewText = rawText;
+};
+
+txtbin.replaceNewlineCtrlCh = function(m) {
+  var mkr;
+  if (m == '\r\n') {
+    mkr = txtbin.CHR_CRLF_S;
+  } else if (m == '\n') {
+    mkr = txtbin.CHR_LF_S;
+  } else {
+    mkr = txtbin.CHR_CR_S;
+  }
+  return mkr + '\n';
 };
 
 txtbin.showImagePreview = function(b64, ftype) {
