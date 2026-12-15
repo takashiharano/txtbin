@@ -539,8 +539,8 @@ txtbin.CODE_BLOCKS = [
     ranges: [
       {
         cp: {s: 0x30000, e: 0x3FFFF},
-        utf8: {s: 0xF0B08080, e: 0xF39FBFBF},
-        utf16: {s: 0xD880DC00, e: 0xDB3FDFFF}
+        utf8: {s: 0xF0B08080, e: 0xF0BFBFBF},
+        utf16: {s: 0xD880DC00, e: 0xD8BFDFFF}
       }
     ]
   },
@@ -551,9 +551,9 @@ txtbin.CODE_BLOCKS = [
     block_level: 1,
     ranges: [
       {
-        cp: {s: 0x31350, e: 0xDFFFF},
-        utf8: {s: 0xF0B18D90, e: 0xF39FBFBF},
-        utf16: {s: 0xD884DF50, e: 0xDB3FDFFF}
+        cp: {s: 0x40000, e: 0xDFFFF},
+        utf8: {s: 0xF1808080, e: 0xF39FBFBF},
+        utf16: {s: 0xD8C0DC00, e: 0xDB3FDFFF}
       }
     ]
   },
@@ -606,7 +606,7 @@ txtbin.CODE_BLOCKS = [
       {
         cp: {s: 0x100000, e: 0x10FFFF},
         utf8: {s: 0xF4808080, e: 0xF48FBFBF},
-        utf16: {s: 0xDBC0DC00, e: 0xDBFFDFFE}
+        utf16: {s: 0xDBC0DC00, e: 0xDBFFDFFF}
       }
     ]
   }
