@@ -1538,6 +1538,9 @@ txtbin.getEncoding = function(buf) {
     var uri = null;
     var skip = 0;
     var c0, c1, c2, c3;
+    if (code < 0x80) {
+      flags['utf8']['codeblock_count']['bmp']++;
+    }
     if ((code & 0xF0) == 0xF0) {
       c0 = txtbin.i2hex(buf[i]);
       c1 = txtbin.i2hex(buf[i + 1]);
@@ -1547,7 +1550,6 @@ txtbin.getEncoding = function(buf) {
         uri = '%' + c0 + '%' + c1 + '%' + c2 + '%' + c3;
       }
       skip = 3;
-      flags['utf8']['codeblock_count']['non_bmp']++;
     } else if ((code & 0xE0) == 0xE0) {
       c0 = txtbin.i2hex(buf[i]);
       c1 = txtbin.i2hex(buf[i + 1]);
@@ -1556,7 +1558,6 @@ txtbin.getEncoding = function(buf) {
         uri = '%' + c0 + '%' + c1 + '%' + c2;
       }
       skip = 2;
-      flags['utf8']['codeblock_count']['bmp']++;
     } else if ((code & 0xC0) == 0xC0) {
       c0 = txtbin.i2hex(buf[i]);
       c1 = txtbin.i2hex(buf[i + 1]);
@@ -1564,7 +1565,6 @@ txtbin.getEncoding = function(buf) {
         uri = '%' + c0 + '%' + c1;
       }
       skip = 1;
-      flags['utf8']['codeblock_count']['bmp']++;
     } else if (code >= 0x80) {
       typeScore['ascii'] = -1;
       if (!flags['utf8']['bom']) {
@@ -1598,6 +1598,11 @@ txtbin.getEncoding = function(buf) {
     if (uri && (typeScore['utf8'] >= 0)) {
       try {
         var c = decodeURI(uri);
+        if (skip == 3) {
+          flags['utf8']['codeblock_count']['non_bmp']++;
+        } else if (i != 0 || !flags['utf8']['bom']) {
+          flags['utf8']['codeblock_count']['bmp']++;
+        }
         i += skip;
         typeScore = txtbin.incrementScore(typeScore, 'utf8');
         var cp = c.charCodeAt(0);
