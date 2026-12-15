@@ -192,7 +192,7 @@ txtbin.CODE_BLOCKS = [
     ranges: [
       {
         cp: {s: 0x0080, e: 0x00FF},
-        utf8: {s: 0x80A0, e: 0xC3BF},
+        utf8: {s: 0xC280, e: 0xC3BF},
         utf16: {s: 0x0080, e: 0x00FF}
       }
     ]
@@ -1605,10 +1605,6 @@ txtbin.getEncoding = function(buf) {
         }
         i += skip;
         typeScore = txtbin.incrementScore(typeScore, 'utf8');
-        var cp = c.charCodeAt(0);
-        if (txtbin.inRange(cp, 0x80, 0xFF)) {
-          flags['utf8']['codeblock_count']['latin1_suppl']++;
-        }
       } catch(e) {}
     }
 
