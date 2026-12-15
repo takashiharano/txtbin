@@ -674,6 +674,7 @@ $onReady = function() {
   txtbin.storeAreaSize();
   window.addEventListener('mousemove', txtbin.onMouseMove, true);
   window.addEventListener('mouseup', txtbin.onMouseUp, true);
+  document.f1.addEventListener('formdata', txtbin.onFormData);
   $el('#adjuster-x').addEventListener('mousedown', txtbin.onAreaResizeStartX);
   $el('#adjuster-x').addEventListener('dblclick', txtbin.onDblclickX);
   $el('#adjuster-y').addEventListener('mousedown', txtbin.onAreaResizeStartY);
@@ -3111,6 +3112,15 @@ txtbin.submit = function() {
   $el('#h-key').value = v;
   $el('#h-filename').value = $el('#filename').value;
   document.f1.submit();
+};
+
+txtbin.onFormData = function(e) {
+  if (txtbin.getMode() == 'txt') {
+    var s = txtbin.getSrcValue();
+    var b64 = util.encodeBase64(s);
+    e.formData.set('mode', 'b64');
+    e.formData.set('src', b64);
+  }
 };
 
 txtbin.str2arr = function(s) {
