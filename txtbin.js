@@ -922,8 +922,8 @@ txtbin.drawBinInfo = function(ftype, buf, b64) {
 };
 
 txtbin.buildImageInfo = function(binDetail) {
-  var w = binDetail['w'] ? binDetail['w'] : '?';
-  var h = binDetail['h'] ? binDetail['h'] : '?';
+  var w = ((binDetail['w'] > 0) ? binDetail['w'] : '?');
+  var h = ((binDetail['h'] > 0) ? binDetail['h'] : '?');
   var s = 'ImgSize : W ' + w + ' x ' + 'H '  + h;
   return s;
 };
