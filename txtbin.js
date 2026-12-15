@@ -2011,6 +2011,12 @@ txtbin.isMedia = function(ftype) {
   return false;
 };
 
+txtbin.isNonTextPreview = function(ftype, previewMode) {
+  if (previewMode != 'view') return false;
+  if (!ftype || ftype.nopreview) return false;
+  return (txtbin.isMedia(ftype) || ftype['mime'] == 'application/pdf');
+};
+
 txtbin.isImage = function(ftype) {
   return (txtbin.getMimeClass(ftype) == 'image');
 };
@@ -2445,22 +2451,18 @@ txtbin.onChangeShowPreviewCc = function() {
   }
   var ftype = txtbin.bufCache.ftype;
   var previewMode = $el('#preview-mode').value;
-  if ((previewMode == 'txt') || !txtbin.isMedia(ftype)) {
+  if ((previewMode == 'txt') || ((previewMode == 'view') && !txtbin.isNonTextPreview(ftype, previewMode))) {
     txtbin.onChangeShowPreview();
   }
 };
 
 txtbin.onChangeWordWrap = function() {
-  var ftype = (txtbin.bufCache ? txtbin.bufCache.ftype : null);
-  var previewMode = $el('#preview-mode').value;
-  if ((previewMode == 'txt') || !txtbin.isMedia(ftype)) {
-    if ($el('#word-wrap').checked) {
-      $el('#preview').removeClass('line-break-asis');
-      $el('#preview').addClass('line-break-viewport-width');
-    } else {
-      $el('#preview').removeClass('line-break-viewport-width');
-      $el('#preview').addClass('line-break-asis');
-    }
+  if ($el('#word-wrap').checked) {
+    $el('#preview').removeClass('line-break-asis');
+    $el('#preview').addClass('line-break-viewport-width');
+  } else {
+    $el('#preview').removeClass('line-break-viewport-width');
+    $el('#preview').addClass('line-break-asis');
   }
 };
 
@@ -2779,7 +2781,7 @@ txtbin.showPreview = function(bufCache) {
       break;
     default:
       txtbin.showPreviewAsView(bufCache);
-      if (txtbin.isMedia(ftype)) {
+      if (txtbin.isNonTextPreview(ftype, peviewMode)) {
         $el('#preview-to-src-button').disabled = true;
         $el('#copy-button').disabled = true;
       }
