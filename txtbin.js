@@ -2475,7 +2475,7 @@ txtbin.onDnd = function(s, f) {
   txtbin.clearBuf();
   txtbin.file = f;
   var showInfoRequired = true;
-  if (txtbin.auto) {
+  if (txtbin.auto && f) {
     txtbin.setMode(txtbin.DEFAULT_MODE_ON_DND);
   }
   if ((s instanceof ArrayBuffer) || (f && txtbin.isB64Mode())) {
@@ -2483,6 +2483,9 @@ txtbin.onDnd = function(s, f) {
     showInfoRequired = false;
   } else {
     txtbin.setSrcValue(s, true);
+    if (txtbin.auto) {
+      txtbin.detectCurrentMode();
+    }
   }
   if (showInfoRequired) {
     txtbin.bufCache = txtbin.updateInfoAndPreview(true);
