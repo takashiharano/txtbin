@@ -1193,7 +1193,7 @@ txtbin.b642uint8Array = function(s) {
   try {
     var a = txtbin.decodeBase64(s);
   } catch(e) {
-    a = [];
+    a = {error: e.message};
   }
   return a;
 };
@@ -2706,18 +2706,17 @@ txtbin.str2buf = function(mode, s) {
       b = txtbin.bin2uint8Array(s);
       break;
     case 'xb64':
-      parts = txtbin.resolveB64Source(mode, s);
-      if (parts.error) {
-        return {error: parts.error};
-      }
-      b = util.xb64.decode(parts.payload, parts.param);
-      break;
     case 'bsb64':
       parts = txtbin.resolveB64Source(mode, s);
       if (parts.error) {
         return {error: parts.error};
       }
-      b = util.bsb64.decode(parts.payload, parts.param);
+      try {
+        var f = ((mode == 'xb64') ? util.xb64.decode : util.bsb64.decode);
+        b = f(parts.payload, parts.param);
+      } catch (e) {
+        b = {error: e.message};
+      }
       break;
     case 'txt':
       var b64 = util.encodeBase64(s);
