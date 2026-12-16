@@ -160,11 +160,12 @@ def dec_bin(s):
 
 def dec_dec(s):
     s = extract_bintext_part('dec', s)
-    s = util.replace(s, '\\n', ' ')
     s = util.replace(s, '%', '')
-    s = util.replace(s, r' {2,}', ' ')
-    a = s.split(' ')
+    s = util.replace(s, r'[ \t\r\n]+', ' ').strip(' ')
     b = bytearray()
+    if s == '':
+        return b
+    a = s.split(' ')
     for i in range(len(a)):
         v = int(a[i])
         b.append(v)
