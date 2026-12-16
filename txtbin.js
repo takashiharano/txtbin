@@ -2188,23 +2188,15 @@ txtbin.getBinDetail = function(b, mime, ext) {
 };
 
 txtbin.getExeArch = function(b) {
-  var pe = -1;
-  var len = 512;
-  for (var i = 0; i < len; i++) {
-    if (i + 3 >= len) break;
-    var ptn = txtbin.fetchBufAsIntByBE(b, i, 4);
-    if (ptn == 0x50450000) {
-      pe = i;break;
-    }
-  }
-  var v = 0;
-  if ((pe >= 0) && (pe + 5 < len)) {
-    v = txtbin.fetchBufAsIntByBE(b, pe + 4, 2);
-  }
+  var pe = txtbin.fetchBufAsIntByLE(b, 0x3C, 4);
+  if (pe < 0x40) return '';
+  var ptn = txtbin.fetchBufAsIntByBE(b, pe, 4);
+  if (ptn != 0x50450000) return '';
+  var v = txtbin.fetchBufAsIntByLE(b, pe + 4, 2);
   var arch = '';
-  if (v == 0x6486) {
+  if (v == 0x8664) {
     arch = 'x86-64 (64bit)';
-  } else if (v == 0x4C01) {
+  } else if (v == 0x014C) {
     arch = 'x86 (32bit)';
   }
   return arch;
