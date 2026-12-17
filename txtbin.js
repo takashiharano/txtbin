@@ -1134,7 +1134,6 @@ txtbin.analyze = function() {
     txtbin.updateKeyApplyButton();
     return;
   }
-  txtbin.bufCache = bufCache;
   $el('#filename').value = '';
   txtbin.srcDirty = false;
   $el('#toggle-src-conv').disabled = false;
@@ -1163,6 +1162,7 @@ txtbin.updateInfoAndPreview = function(flash) {
     buf: b,
     b64: b64
   };
+  txtbin.bufCache = bufCache;
   txtbin.showPreview(bufCache);
   if (flash) txtbin.flash($el('#preview'));
   return bufCache;
@@ -2415,7 +2415,7 @@ txtbin.onChangeDumpFlag = function() {
   if ($el('#show-preview').checked && ['hex', 'dec', 'bin'].includes(pm)) {
     if (txtbin.srcDirty && $el('#preview-live').checked) {
       txtbin.updateInfoAndPreview();
-    } else if (txtbin.bufCache && !txtbin.srcDirty) {
+    } else if (txtbin.bufCache) {
       txtbin.showPreview(txtbin.bufCache);
     }
   }
@@ -2432,7 +2432,7 @@ txtbin.onChangeShowPreview = function() {
     txtbin.updateInfoAndPreview();
     return;
   }
-  if (!txtbin.bufCache) {
+  if (!txtbin.bufCache && $el('#show-preview').checked) {
     return;
   }
   txtbin.showPreview(txtbin.bufCache);
@@ -2480,7 +2480,7 @@ txtbin.onDnd = function(s, f) {
     }
   }
   if (showInfoRequired) {
-    txtbin.bufCache = txtbin.updateInfoAndPreview(true);
+    txtbin.updateInfoAndPreview(true);
   }
   if (!txtbin.bufCache) {
     txtbin.srcDirty = true;
