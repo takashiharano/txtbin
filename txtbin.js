@@ -2801,7 +2801,7 @@ txtbin.showPreviewAsView = function(bufCache) {
       txtbin.showVideoPreview(b64);
     } else if (mimeClass == 'audio') {
       txtbin.showAudioPreview(b64);
-    } else if (ftype['ext'] == 'pdf') {
+    } else if (ftype['mime'] == 'application/pdf') {
       txtbin.showPdfPreview(b64);
     } else {
       txtbin.showTextPreview(b64);
