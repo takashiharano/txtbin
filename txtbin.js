@@ -2815,7 +2815,9 @@ txtbin.showPreviewAsText = function(bufCache) {
 
 txtbin.showPreviewAsBin = function(peviewMode, buf) {
   var r = txtbin.getBinDump(peviewMode, buf);
-  txtbin.drawPreview(r);
+  var s = util.escHtml(r);
+  txtbin.drawPreview(s);
+  txtbin.previewText = r;
 };
 
 txtbin.showPreviewAsB64 = function(bufCache) {
