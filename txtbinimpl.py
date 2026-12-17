@@ -253,7 +253,7 @@ def has_binary_pattern(buf, binptn):
     if len(buf) < len(ptn):
         return False
 
-    for i in range(len(buf)):
+    for i in range(len(buf) - len(ptn) + 1):
         if _has_binary_pattern(buf, i, binptn):
             return True
 
@@ -270,7 +270,7 @@ def _has_binary_pattern(buf, pos, binptn):
 
 def __has_binary_pattern(buf, pos, binptn):
     ptn = binptn.split(' ')
-    if len(buf) < len(ptn):
+    if pos < 0 or pos + len(ptn) > len(buf):
         return False
     for i in range(len(ptn)):
         hex = ptn[i]

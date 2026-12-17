@@ -1950,7 +1950,7 @@ txtbin.getMimeType = function(ext) {
 txtbin.hasBinaryPattern = function(buf, bytesPattern) {
   var ptn = bytesPattern.split(' ');
   if (buf.length < ptn.length) return false;
-  for (var i = 0; i < buf.length; i++) {
+  for (var i = 0; i <= buf.length - ptn.length; i++) {
     if (txtbin._hasBinaryPattern(buf, i, bytesPattern)) return true;
   }
   return false;
@@ -1969,7 +1969,7 @@ txtbin._hasBinaryPattern = function(buf, pos, bytesPattern) {
 
 txtbin.bytecmp = function(buf, pos, bytesPattern) {
   var ptn = bytesPattern.split(' ');
-  if (buf.length < ptn.length) {
+  if ((pos < 0) || (pos + ptn.length > buf.length)) {
     return false;
   }
   var v;
