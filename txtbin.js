@@ -2246,19 +2246,30 @@ txtbin.getIcoInfo = function(b) {
 
 txtbin.getJpegInfo = function(b) {
   var r = {w: 0, h: 0};
-  var SOF = 'FF C0|C2';
-  var p = txtbin.scanBuf(b, SOF);
-  if (p == -1) {
-    return r;
+  if (!txtbin.bytecmp(b, 0, 'FF D8')) return r;
+  var p = 2;
+  while (p + 1 < b.length) {
+    if (b[p] != 0xFF) break;
+    var marker = b[p + 1];
+    if (marker == 0xFF) {
+      p++;
+      continue;
+    }
+    if ((marker == 0x00) || (marker == 0xD8) || (marker == 0xD9) || (marker == 0xDA)) break;
+    if ((marker == 0x01) || ((marker >= 0xD0) && (marker <= 0xD7))) {
+      p += 2;
+      continue;
+    }
+    var size = txtbin.fetchBufAsIntByBE(b, p + 2, 2);
+    if ((size < 2) || (p + 2 + size > b.length)) break;
+    if ((marker == 0xC0) || (marker == 0xC2)) {
+      if (size < 8) break;
+      r['h'] = txtbin.fetchBufAsIntByBE(b, p + 5, 2);
+      r['w'] = txtbin.fetchBufAsIntByBE(b, p + 7, 2);
+      break;
+    }
+    p += 2 + size;
   }
-  var offsetH = 5;
-  var offsetW = 7;
-  var posH = p + offsetH;
-  var posW = p + offsetW;
-  var h = txtbin.fetchBufAsIntByBE(b, posH, 2);
-  var w = txtbin.fetchBufAsIntByBE(b, posW, 2);
-  r['w'] = w;
-  r['h'] = h;
   return r;
 };
 
